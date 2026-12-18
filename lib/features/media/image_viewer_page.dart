@@ -291,7 +291,8 @@ class _ImageViewerPageState extends State<ImageViewerPage> {
   }
 
   /// The picture as a file other apps can take; a bare sinaimg link is useless outside the app.
-  Future<({String path, String name, String mime})> _exportFile(int index) => exportImage(_urlAt(index));
+  Future<({String path, String name, String mime})> _exportFile(int index) =>
+      exportImage(sinaimgSized(_urlAt(index), 'large'));
 
   List<Media> get _pictures => [
         for (final item in _images)
