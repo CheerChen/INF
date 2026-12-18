@@ -14,6 +14,7 @@ class TopicPage extends StatefulWidget {
     this.query,
     this.containerId,
     this.likedUid,
+    this.favorites = false,
     this.title,
     this.emptyText,
   });
@@ -22,6 +23,7 @@ class TopicPage extends StatefulWidget {
   final String? query;
   final String? containerId;
   final String? likedUid;
+  final bool favorites;
   final String? title;
   final String? emptyText;
 
@@ -49,6 +51,7 @@ class _TopicPageState extends State<TopicPage> {
   }
 
   Future<PageResult<Status>> _fetch(String? cursor) {
+    if (widget.favorites) return WeiboApi.instance.feed(FeedSource.favorites, '', cursor);
     final liked = widget.likedUid;
     if (liked != null && liked.isNotEmpty) {
       return WeiboApi.instance.feed(FeedSource.liked, liked, cursor);

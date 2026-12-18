@@ -240,6 +240,9 @@ Future<void> openRelations(
 Future<void> openLiked(BuildContext context, String uid) =>
     pushInf(context, TopicPage(name: '', likedUid: uid, title: '赞过', emptyText: '还没有赞过微博'));
 
+Future<void> openFavorites(BuildContext context) =>
+    pushInf(context, const TopicPage(name: '', favorites: true, title: '收藏', emptyText: '还没有收藏微博'));
+
 Future<void> openViewed(BuildContext context) => pushInf(context, const ViewedPage());
 
 Future<void> openDrafts(BuildContext context) => pushInf(context, const DraftsPage());

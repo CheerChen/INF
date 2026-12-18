@@ -537,6 +537,11 @@ class _ProfilePageState extends State<ProfilePage> with ShellTabAware {
           actions: profile == null
               ? null
               : chrome.barActions(context, [
+                  IconButton(
+                    onPressed: () => openFavorites(context),
+                    tooltip: '收藏',
+                    icon: const Icon(Icons.star_outline_rounded),
+                  ),
                   Builder(
                     builder: (buttonContext) => IconButton(
                       onPressed: () => _showCoverMenu(profile.user.id, anchor: buttonContext),
