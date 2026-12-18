@@ -29,6 +29,9 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        val idSuffix = providers.gradleProperty("infIdSuffix").orNull
+        if (idSuffix != null) applicationIdSuffix = idSuffix
+        manifestPlaceholders["appLabel"] = if (idSuffix == null) "INF" else "INF+"
     }
 
     buildFeatures {
