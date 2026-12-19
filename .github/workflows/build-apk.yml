@@ -2,6 +2,13 @@ name: build-apk
 
 on:
   workflow_dispatch:
+    inputs:
+      id_suffix:
+        # ".plus" builds INF+ (com…plus, label INF+), which installs beside the published INF.
+        # Empty builds the plain app.
+        description: applicationIdSuffix (infIdSuffix)
+        default: ".plus"
+        required: false
   # release.yml calls this on a version tag; the caller passes the keystore secret.
   workflow_call:
     secrets:
@@ -122,9 +129,16 @@ jobs:
       - run: python3 tools/doc_facts.py --check
 
       - name: Build release APK
+        env:
+          # Only set on manual runs; push and release.yml calls build the plain app.
+          ID_SUFFIX: ${{ inputs.id_suffix }}
         run: |
+          args=()
+          if [ -n "$ID_SUFFIX" ]; then
+            args+=("--android-project-arg=infIdSuffix=$ID_SUFFIX")
+          fi
           for attempt in 1 2; do
-            if flutter build apk --release --target-platform android-arm64; then
+            if flutter build apk --release --target-platform android-arm64 "${args[@]}"; then
               exit 0
             fi
             if [ "$attempt" -eq 2 ]; then
@@ -138,7 +152,9 @@ jobs:
         run: |
           version=$(sed -nE 's/^version:[[:space:]]*([^+[:space:]]+).*/\1/p' pubspec.yaml)
           mkdir -p dist
-          cp build/app/outputs/flutter-apk/app-release.apk "dist/INF-$version.apk"
+          name=INF
+          [ -n "${{ inputs.id_suffix }}" ] && name=INF-plus
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/$name-$version.apk"
           ls -lh dist/
 
       - uses: actions/upload-artifact@v4
